@@ -151,7 +151,8 @@ async function check(n,k,manual){
   const okDet=`${det} · Concert ${c}${mate?' · ja han entrat les dues':''}${f[2].length>1?' · també ve a un altre concert':''}`;
   showMsg('ok',manual?'Marcada a mà ✓':'Entrada vàlida ✓',f[1],okDet,id);
   setSync('Desant…');
-  try{const j=await api('marcar',{n,k,concert:c,fam:f[1],by});pending.delete(id);entries.set(id,j.rec);
+  const t=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  try{const j=await api('marcar',{n,k,concert:c,fam:f[1],by,t});pending.delete(id);entries.set(id,j.rec);
     if(j.dup){showMsg('bad','Ja s’ha fet servir',f[1],`${det} · validada a les ${fmtT(j.rec.at)}${j.rec.by?' ('+j.rec.by+')':''} des d’un altre mòbil`)}
     setSync('Desat ✓','ok')}
   catch(err){pending.delete(id);entries.delete(id);
