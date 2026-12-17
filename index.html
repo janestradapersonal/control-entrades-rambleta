@@ -2,6 +2,7 @@
 <html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control d'entrades · Concert Rambleta</title>
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fdf3e1,#1d140d);--card:light-dark(#fffaf1,#2a1d13);--ink:light-dark(#3b2a1c,#f6e8d4);--mute:light-dark(#7a6450,#bba58c);--or:#e8952b;--line:light-dark(#ead8bd,#4a3624);--ok:#1f8a4c;--bad:#c4342b;--warn:#b86e00}
@@ -55,23 +56,9 @@ li{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px so
 li .n{flex:1}li .n small{display:block;color:var(--mute);font-size:13px}
 .tks{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:60%}.tk{min-height:40px;min-width:64px;padding:0 10px;font-size:14px;white-space:nowrap}.tk.on{background:var(--ok);border-color:var(--ok);color:#fff}.tk.wait{opacity:.6}
 .foot{margin-top:22px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
-.gate{max-width:420px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
-.gate h1{color:var(--or);font-size:32px;margin-bottom:6px}.gate p{color:var(--mute);margin:0 0 14px}
-.gate input{width:100%;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:22px;letter-spacing:.2em;text-align:center;margin-bottom:10px}
-.gate button{width:100%;background:var(--or);border-color:var(--or);color:#2b1a0b;font-weight:700;min-height:52px}
-.gate .err{color:var(--bad);min-height:1.5em;margin:8px 0 0}
 </style></head><body>
 
-<div class="wrap" id="gate" hidden>
-  <form class="gate" id="pinForm" autocomplete="off">
-    <h1>Control d'entrades</h1>
-    <p>Concert Rambleta</p>
-    <button>Tornar-ho a provar</button>
-    <p class="err" id="pinErr" role="alert"></p>
-  </form>
-</div>
-
-<div class="wrap" id="app" hidden>
+<div class="wrap" id="app">
 <header><div><h1>Control d'entrades</h1><p>Concert Rambleta · divendres 18 de desembre</p></div><span class="sync" id="sync">Connectant…</span></header>
 <div class="seg" id="seg" role="group" aria-label="Concert"></div>
 
@@ -103,7 +90,7 @@ li .n{flex:1}li .n small{display:block;color:var(--mute);font-size:13px}
   <div class="cnt"><span id="liveCnt">0 validades</span><span id="liveSync"></span></div>
 </div>
 
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body></html>

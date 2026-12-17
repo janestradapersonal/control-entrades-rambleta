@@ -35,17 +35,17 @@ async function poll(){
 function startPoll(){clearInterval(pollT);pollT=setInterval(poll,4000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 
-// ---------- accés amb PIN ----------
-function showGate(msg){$('app').hidden=true;$('gate').hidden=false;$('pinErr').textContent=msg||''}
-function logout(msg){clearInterval(pollT);showGate(msg)}
-$('pinForm').onsubmit=async e=>{e.preventDefault();$('pinErr').textContent='Connectant…';await boot()};
-
+// ---------- arrencada (sense PIN: s'entra directament) ----------
+function logout(){}
+let bootT=null;
 async function boot(){
-  if(!API){$('gate').hidden=false;$('pinErr').textContent='Falta configurar l\'adreça del full (config.js).';return}
+  clearTimeout(bootT);$('app').hidden=false;drawSeg();showIdle();
+  if(!API){setSync('Falta configurar config.js','bad');return}
+  setSync('Connectant amb el full…');
   try{const j=await api('dades');
     FAMS=j.fams;byN=new Map(FAMS.map(f=>[f[0],f]));
-    $('gate').hidden=true;$('app').hidden=false;drawSeg();showIdle();applyList(j.ent);setSync('Sincronitzat ✓','ok');startPoll()}
-  catch(e){{showGate('No es pot connectar amb el full. Revisa la connexió i torna-ho a provar.');}}
+    applyList(j.ent);setSync('Sincronitzat ✓','ok');startPoll()}
+  catch(e){setSync('Sense connexió amb el full · reintentant…','bad');bootT=setTimeout(boot,4000)}
 }
 
 // ---------- interfície ----------
@@ -207,5 +207,5 @@ $('reset').onclick=async()=>{const b=$('reset');
 
 // Sense PIN: s'entra directament (el PIN del servidor és a config.js)
 if(location.hash.includes('pin='))history.replaceState(null,'',location.pathname+location.search);
-$('gate').hidden=false;$('pinErr').textContent='Connectant…';boot();
+boot();
 })();
