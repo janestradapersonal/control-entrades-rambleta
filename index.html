@@ -65,9 +65,8 @@ li .n{flex:1}li .n small{display:block;color:var(--mute);font-size:13px}
 <div class="wrap" id="gate" hidden>
   <form class="gate" id="pinForm" autocomplete="off">
     <h1>Control d'entrades</h1>
-    <p>Concert Rambleta · Escriu el PIN que t'han passat per entrar.</p>
-    <input id="pin" inputmode="numeric" placeholder="PIN" aria-label="PIN">
-    <button>Entrar</button>
+    <p>Concert Rambleta</p>
+    <button>Tornar-ho a provar</button>
     <p class="err" id="pinErr" role="alert"></p>
   </form>
 </div>
@@ -93,7 +92,7 @@ li .n{flex:1}li .n small{display:block;color:var(--mute);font-size:13px}
 <div class="filt"><input id="q" placeholder="Cerca per cognoms" aria-label="Cerca família"><button id="fAll" aria-pressed="true">Totes</button><button id="fPend" aria-pressed="false">Pendents</button></div>
 <p class="hint" style="margin:0 0 8px">Toca «Entrada 1» o «Entrada 2» per marcar-la a mà (o desmarcar-la).</p>
 <ul id="ul"></ul></section>
-<div class="foot"><span>Punt de control:</span><input id="who" style="min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 10px;width:160px" placeholder="p. ex. Porta 1"><button id="copy">Copiar llistat d'arribades</button><button id="reset">Reiniciar aquest concert</button><button id="logout">Sortir</button><span id="copied"></span></div>
+<div class="foot"><span>Punt de control:</span><input id="who" style="min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 10px;width:160px" placeholder="p. ex. Porta 1"><button id="copy">Copiar llistat d'arribades</button><button id="reset">Reiniciar aquest concert</button><span id="copied"></span></div>
 <p class="hint" style="margin-top:14px">Totes les entrades es desen al full de Google Drive i es comparteixen entre tots els mòbils en pocs segons.</p>
 </div>
 
@@ -104,7 +103,7 @@ li .n{flex:1}li .n small{display:block;color:var(--mute);font-size:13px}
   <div class="cnt"><span id="liveCnt">0 validades</span><span id="liveSync"></span></div>
 </div>
 
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body></html>

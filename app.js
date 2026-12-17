@@ -8,7 +8,7 @@ const lget=(k,d)=>{try{const v=ls&&ls.getItem(k);return v==null?d:JSON.parse(v)}
 const lset=(k,v)=>{try{ls&&ls.setItem(k,JSON.stringify(v))}catch(e){}};
 
 let FAMS=[],byN=new Map(),entries=new Map(),pending=new Set();
-let concert=lget('rmb_concert',1),filter='all',pin=lget('rmb_pin','');
+let concert=lget('rmb_concert',1),filter='all',pin=String(window.RMB_PIN||'');
 let writes=0,inflight=0,polling=false,pollT=null;
 const key=(n,k,c)=>`RAMB-${String(n).padStart(3,'0')}-${k}-c${c}`;
 const fmtT=t=>new Date(t).toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'});
@@ -29,24 +29,23 @@ function applyList(list){const m=new Map();for(const e of list)m.set(e.id,e);
 async function poll(){
   if(polling||document.hidden)return;polling=true;const w=writes;
   try{const j=await api('llista');if(w===writes&&!inflight)applyList(j.ent);setSync('Sincronitzat ✓ '+fmtT(Date.now()),'ok')}
-  catch(e){if(e.code==='pin')return logout('El PIN ha canviat. Torna\'l a escriure.');setSync('Sense connexió…','bad')}
+  catch(e){setSync('Sense connexió…','bad')}
   finally{polling=false}
 }
 function startPoll(){clearInterval(pollT);pollT=setInterval(poll,4000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 
 // ---------- accés amb PIN ----------
-function showGate(msg){$('app').hidden=true;$('gate').hidden=false;$('pinErr').textContent=msg||'';$('pin').value='';$('pin').focus()}
-function logout(msg){clearInterval(pollT);pin='';lset('rmb_pin','');showGate(msg)}
-$('logout').onclick=()=>logout('');
-$('pinForm').onsubmit=async e=>{e.preventDefault();pin=$('pin').value.trim();if(!pin)return;$('pinErr').textContent='Comprovant…';await boot()};
+function showGate(msg){$('app').hidden=true;$('gate').hidden=false;$('pinErr').textContent=msg||''}
+function logout(msg){clearInterval(pollT);showGate(msg)}
+$('pinForm').onsubmit=async e=>{e.preventDefault();$('pinErr').textContent='Connectant…';await boot()};
 
 async function boot(){
   if(!API){$('gate').hidden=false;$('pinErr').textContent='Falta configurar l\'adreça del full (config.js).';return}
   try{const j=await api('dades');
-    FAMS=j.fams;byN=new Map(FAMS.map(f=>[f[0],f]));lset('rmb_pin',pin);
+    FAMS=j.fams;byN=new Map(FAMS.map(f=>[f[0],f]));
     $('gate').hidden=true;$('app').hidden=false;drawSeg();showIdle();applyList(j.ent);setSync('Sincronitzat ✓','ok');startPoll()}
-  catch(e){if(e.code==='pin'){logout('PIN incorrecte.')}else{showGate('No es pot connectar amb el full. Revisa la connexió i torna-ho a provar.');}}
+  catch(e){{showGate('No es pot connectar amb el full. Revisa la connexió i torna-ho a provar.');}}
 }
 
 // ---------- interfície ----------
@@ -158,7 +157,7 @@ async function check(n,k,manual){
     if(j.dup){showMsg('bad','Ja s’ha fet servir',f[1],`${det} · validada a les ${fmtT(j.rec.at)}${j.rec.by?' ('+j.rec.by+')':''} des d’un altre mòbil`)}
     setSync('Desat ✓','ok')}
   catch(err){pending.delete(id);entries.delete(id);
-    if(err.code==='pin')return logout('El PIN ha canviat.');
+    
     showMsg('bad','No s’ha pogut desar',f[1],`${det} · no hi ha connexió amb el full. Torna-ho a provar.`);setSync('Error en desar','bad')}
   finally{inflight--;writes++;render()}
 }
@@ -199,7 +198,7 @@ $('reset').onclick=async()=>{const b=$('reset');
   catch(e){showMsg('bad','No s’ha pogut reiniciar','','No hi ha connexió amb el full.')}
   finally{inflight--;writes++;render();b.disabled=false;b.textContent='Reiniciar aquest concert';b.style.background='';b.style.color=''}};
 
-// PIN per enllaç: ...#pin=123456 (no s'envia mai a cap servidor)
-const hp=location.hash.match(/pin=([^&]+)/);if(hp){pin=decodeURIComponent(hp[1]);history.replaceState(null,'',location.pathname+location.search)}
-if(pin){$('gate').hidden=false;$('pinErr').textContent='Connectant…';boot()}else showGate('');
+// Sense PIN: s'entra directament (el PIN del servidor és a config.js)
+if(location.hash.includes('pin='))history.replaceState(null,'',location.pathname+location.search);
+$('gate').hidden=false;$('pinErr').textContent='Connectant…';boot();
 })();
