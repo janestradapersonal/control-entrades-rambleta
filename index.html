@@ -23,6 +23,19 @@ header h1{font-size:clamp(28px,6vw,40px);color:var(--or)}header p{margin:0;color
 .scan{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .big{min-height:72px;font-size:20px;font-weight:700;background:var(--or);border-color:var(--or);color:#2b1a0b;display:flex;align-items:center;justify-content:center;gap:10px}
 .big svg{width:28px;height:28px}
+.big2{min-height:52px;border-radius:12px;border:1.5px solid var(--or);background:var(--card);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:500;cursor:pointer}
+.live{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;color:#fff}
+.live[hidden]{display:none}
+.live .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:rgba(0,0,0,.6)}
+.live .top b{font:800 20px/1.1 "Baloo 2",sans-serif;color:var(--or)}.live .top small{display:block;font-size:13px;opacity:.85}
+.live .top button{background:#fff;color:#000;border:0;font-weight:700}
+.live .vid{position:relative;flex:1;overflow:hidden}
+.live video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.live .aim{position:absolute;left:50%;top:50%;width:min(62vw,62vh);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid rgba(255,255,255,.85);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35);transition:border-color .2s}
+.live .aim.ok{border-color:var(--ok)}.live .aim.bad{border-color:var(--bad)}
+.live .msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:4px 12px;border-radius:99px;font-size:14px;white-space:nowrap}
+.live .res{margin:0;border-radius:0;min-height:150px}
+.live .cnt{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;background:#111;font-size:14px}
 .row{display:flex;gap:8px}.row input{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px}
 .res{margin-top:14px;border-radius:18px;padding:18px 20px;border:2px dashed var(--line);background:var(--card);min-height:132px;display:flex;flex-direction:column;justify-content:center}
 .res h2{font-size:clamp(26px,6vw,36px)}.res .fam{font-size:22px;font-weight:700;margin-top:4px}.res .det{color:inherit;opacity:.9;margin-top:2px}
@@ -64,12 +77,12 @@ li .n{flex:1}li .n small{display:block;color:var(--mute);font-size:13px}
 <div class="seg" id="seg" role="group" aria-label="Concert"></div>
 
 <section class="scan">
-  <label class="big" for="cam" role="button" tabindex="0" id="camBtn" style="border-radius:12px;cursor:pointer">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
-    Escanejar entrada</label>
+  <button type="button" class="big" id="liveBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
+    Obrir càmera (escaneig continu)</button>
+  <label class="big2" for="cam" role="button" tabindex="0" id="camBtn">📷 Escanejar una entrada amb foto</label>
   <input type="file" id="cam" accept="image/*" capture="environment" hidden>
   <form class="row" id="codeForm" autocomplete="off"><input id="code" placeholder="Lector QR o codi (RAMB-001-1)" aria-label="Codi de l'entrada"><button>Validar</button></form>
-  <p class="hint">Fes la foto al QR de prop i ben enquadrat. Amb un lector QR USB o Bluetooth, deixa el cursor al quadre del codi.</p>
+  <p class="hint">Amb «Obrir càmera» la càmera queda oberta i va llegint les entrades una rere l'altra, amb so. Si costa, fes una foto al QR de prop i ben enquadrat. Amb un lector QR USB o Bluetooth, deixa el cursor al quadre del codi.</p>
 </section>
 <div class="res" id="res" aria-live="assertive"></div>
 
@@ -84,7 +97,14 @@ li .n{flex:1}li .n small{display:block;color:var(--mute);font-size:13px}
 <p class="hint" style="margin-top:14px">Totes les entrades es desen al full de Google Drive i es comparteixen entre tots els mòbils en pocs segons.</p>
 </div>
 
-<script src="config.js"></script>
+<div class="live" id="live" hidden role="dialog" aria-label="Càmera contínua">
+  <div class="top"><div><b id="liveC">Concert</b><small>Apunta al QR. No cal tocar res entre entrades.</small></div><button id="liveClose">Tancar</button></div>
+  <div class="vid"><video id="video" playsinline muted></video><div class="aim" id="aim"></div><div class="msg" id="liveMsg">Obrint càmera…</div></div>
+  <div class="res" id="liveRes" aria-live="assertive"><h2 style="font-size:22px;opacity:.8">Esperant entrada…</h2></div>
+  <div class="cnt"><span id="liveCnt">0 validades</span><span id="liveSync"></span></div>
+</div>
+
+<script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body></html>
