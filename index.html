@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control d'entrades · Concert Rambleta</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdf3e1,#1d140d);--card:light-dark(#fffaf1,#2a1d13);--ink:light-dark(#3b2a1c,#f6e8d4);--mute:light-dark(#7a6450,#bba58c);--or:#e8952b;--line:light-dark(#ead8bd,#4a3624);--ok:#1f8a4c;--bad:#c4342b;--warn:#b86e00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+header h1{font-size:clamp(28px,6vw,40px);color:var(--or)}header p{margin:0;color:var(--mute);font-size:14px}
+.sync{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;line-height:1.15}
+.seg button small{font-size:13px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#2b1a0b}.seg button[aria-pressed=true] small{color:#3b2a1c}
+.scan{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.big{min-height:72px;font-size:20px;font-weight:700;background:var(--or);border-color:var(--or);color:#2b1a0b;display:flex;align-items:center;justify-content:center;gap:10px}
+.big svg{width:28px;height:28px}
+.row{display:flex;gap:8px}.row input{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px}
+.res{margin-top:14px;border-radius:18px;padding:18px 20px;border:2px dashed var(--line);background:var(--card);min-height:132px;display:flex;flex-direction:column;justify-content:center}
+.res h2{font-size:clamp(26px,6vw,36px)}.res .fam{font-size:22px;font-weight:700;margin-top:4px}.res .det{color:inherit;opacity:.9;margin-top:2px}
+.res.ok{background:var(--ok);border:0;color:#fff}.res.bad{background:var(--bad);border:0;color:#fff}.res.warn{background:var(--warn);border:0;color:#fff}
+.res .acts{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}.res .acts button{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5);color:#fff}
+.res.pop{animation:pop .35s ease}@keyframes pop{from{transform:scale(.96)}to{transform:none}}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font:800 clamp(24px,6vw,32px)/1 "Baloo 2",sans-serif}.stat span{font-size:13px;color:var(--mute)}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--or);width:0;transition:width .4s}
+.list{margin-top:22px}.list h2{font-size:24px;margin-bottom:8px}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.filt input{flex:1 1 200px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+li .n{flex:1}li .n small{display:block;color:var(--mute);font-size:13px}
+.tk{min-height:40px;min-width:64px;padding:0 10px;font-size:14px;white-space:nowrap}.tk.on{background:var(--ok);border-color:var(--ok);color:#fff}.tk.wait{opacity:.6}
+.foot{margin-top:22px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
+.gate{max-width:420px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.gate h1{color:var(--or);font-size:32px;margin-bottom:6px}.gate p{color:var(--mute);margin:0 0 14px}
+.gate input{width:100%;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:22px;letter-spacing:.2em;text-align:center;margin-bottom:10px}
+.gate button{width:100%;background:var(--or);border-color:var(--or);color:#2b1a0b;font-weight:700;min-height:52px}
+.gate .err{color:var(--bad);min-height:1.5em;margin:8px 0 0}
+</style></head><body>
+
+<div class="wrap" id="gate" hidden>
+  <form class="gate" id="pinForm" autocomplete="off">
+    <h1>Control d'entrades</h1>
+    <p>Concert Rambleta · Escriu el PIN que t'han passat per entrar.</p>
+    <input id="pin" inputmode="numeric" placeholder="PIN" aria-label="PIN">
+    <button>Entrar</button>
+    <p class="err" id="pinErr" role="alert"></p>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+<header><div><h1>Control d'entrades</h1><p>Concert Rambleta · divendres 18 de desembre</p></div><span class="sync" id="sync">Connectant…</span></header>
+<div class="seg" id="seg" role="group" aria-label="Concert"></div>
+
+<section class="scan">
+  <label class="big" for="cam" role="button" tabindex="0" id="camBtn" style="border-radius:12px;cursor:pointer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
+    Escanejar entrada</label>
+  <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+  <form class="row" id="codeForm" autocomplete="off"><input id="code" placeholder="Lector QR o codi (RAMB-001-1)" aria-label="Codi de l'entrada"><button>Validar</button></form>
+  <p class="hint">Fes la foto al QR de prop i ben enquadrat. Amb un lector QR USB o Bluetooth, deixa el cursor al quadre del codi.</p>
+</section>
+<div class="res" id="res" aria-live="assertive"></div>
+
+<div class="stats"><div class="stat"><b id="sIn">0</b><span>entrades validades</span></div><div class="stat"><b id="sTot">0</b><span>entrades previstes</span></div><div class="stat"><b id="sFam">0</b><span>famílies arribades</span></div></div>
+<div class="bar"><i id="bar"></i></div>
+
+<section class="list"><h2>Famílies d'aquest concert</h2>
+<div class="filt"><input id="q" placeholder="Cerca per cognoms" aria-label="Cerca família"><button id="fAll" aria-pressed="true">Totes</button><button id="fPend" aria-pressed="false">Pendents</button></div>
+<p class="hint" style="margin:0 0 8px">Toca «Entrada 1» o «Entrada 2» per marcar-la a mà (o desmarcar-la).</p>
+<ul id="ul"></ul></section>
+<div class="foot"><span>Punt de control:</span><input id="who" style="min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 10px;width:160px" placeholder="p. ex. Porta 1"><button id="copy">Copiar llistat d'arribades</button><button id="reset">Reiniciar aquest concert</button><button id="logout">Sortir</button><span id="copied"></span></div>
+<p class="hint" style="margin-top:14px">Totes les entrades es desen al full de Google Drive i es comparteixen entre tots els mòbils en pocs segons.</p>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="app.js"></script>
+</body></html>
