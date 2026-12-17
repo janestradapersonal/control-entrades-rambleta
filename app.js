@@ -55,28 +55,29 @@ $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;concert=+b.
 $('who').value=lget('rmb_who','');$('who').oninput=e=>lset('rmb_who',e.target.value);
 
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const nq=f=>f[3]||2;const ks=f=>Array.from({length:nq(f)},(_,i)=>i+1);
 function famsHere(){return FAMS.filter(f=>f[2].includes(concert))}
 function render(){
   if($('app').hidden)return;
   const fs=famsHere();let inn=0,fam=0;
-  for(const f of fs){const a=entries.has(key(f[0],1,concert)),b=entries.has(key(f[0],2,concert));inn+=a+b;if(a||b)fam++}
-  $('sIn').textContent=inn;$('sTot').textContent=fs.length*2;$('sFam').textContent=fam+' / '+fs.length;
+  let tot=0;for(const f of fs){const c=ks(f).filter(k=>entries.has(key(f[0],k,concert))).length;inn+=c;tot+=nq(f);if(c)fam++}
+  $('sIn').textContent=inn;$('sTot').textContent=tot;$('sFam').textContent=fam+' / '+fs.length;
   if(live.on)liveCount();
-  $('bar').style.width=(fs.length?inn/(fs.length*2)*100:0)+'%';
+  $('bar').style.width=(fs.length?inn/tot*100:0)+'%';
   const q=norm($('q').value.trim());
-  const rows=fs.filter(f=>{const done=entries.has(key(f[0],1,concert))&&entries.has(key(f[0],2,concert));
+  const rows=fs.filter(f=>{const done=ks(f).every(k=>entries.has(key(f[0],k,concert)));
     if(filter==='pend'&&done)return false;return !q||norm(f[1]).includes(q)});
   $('ul').innerHTML=rows.map(f=>{const t=k=>{const id=key(f[0],k,concert),e=entries.get(id);const w=pending.has(id)?' wait':'';
       return `<button class="tk${e?' on':''}${w}" data-n="${f[0]}" data-k="${k}">${e?'✓ '+fmtT(e.at):'Entrada '+k}</button>`};
     const other=f[2].length>1?` · també Concert ${f[2].filter(c=>c!==concert).join(', ')}`:'';
-    return `<li><span class="n">${esc(f[1])}<small>RAMB-${String(f[0]).padStart(3,'0')}${other}</small></span>${t(1)}${t(2)}</li>`}).join('')||'<li><span class="n">Cap família coincideix.</span></li>';
+    return `<li><span class="n">${esc(f[1])}<small>RAMB-${String(f[0]).padStart(3,'0')}${other}</small></span><span class="tks">${ks(f).map(t).join('')}</span></li>`}).join('')||'<li><span class="n">Cap família coincideix.</span></li>';
 }
 $('q').oninput=render;
 $('fAll').onclick=()=>{filter='all';$('fAll').setAttribute('aria-pressed','true');$('fPend').setAttribute('aria-pressed','false');render()};
 $('fPend').onclick=()=>{filter='pend';$('fPend').setAttribute('aria-pressed','true');$('fAll').setAttribute('aria-pressed','false');render()};
 $('ul').onclick=e=>{const b=e.target.closest('.tk');if(!b)return;const n=+b.dataset.n,k=+b.dataset.k,id=key(n,k,concert);
   if(pending.has(id))return;
-  if(entries.has(id)){unmark(id,byN.get(n)[1],`Entrada ${k}/2 · Concert ${concert}`,'Entrada desmarcada')}else{check(n,k,true)}};
+  if(entries.has(id)){unmark(id,byN.get(n)[1],`Entrada ${k}/${nq(byN.get(n))} · Concert ${concert}`,'Entrada desmarcada')}else{check(n,k,true)}};
 
 function showIdle(){const r=$('res');r.className='res';r.innerHTML=`<h2 style="color:var(--mute);font-size:22px">Esperant entrada… (Concert ${concert}, ${HORA[concert]})</h2>`}
 function showMsg(cls,title,fam,det,undo){
@@ -134,12 +135,13 @@ $('liveBtn').onclick=openLive;$('liveClose').onclick=closeLive;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&live.on)closeLive()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&live.on)closeLive()});
 
-function parse(txt){const m=String(txt).toUpperCase().match(/RAMB-?(\d{1,3})-(?:C\d-)?([12])/);return m?{n:+m[1],k:+m[2]}:null}
+function parse(txt){const m=String(txt).toUpperCase().match(/RAMB-?(\d{1,3})-(?:C\d-)?(\d{1,2})(?!\d)/);return m?{n:+m[1],k:+m[2]}:null}
 function handle(txt){const p=parse(txt);if(!p){showMsg('bad','Codi no reconegut','',String(txt).slice(0,60));return}check(p.n,p.k,false)}
 
 async function check(n,k,manual){
   const f=byN.get(n);if(!f){showMsg('bad','Entrada desconeguda','',`RAMB-${String(n).padStart(3,'0')}-${k}`);return}
-  const det=`Entrada ${k}/2`;
+  if(!(k>=1&&k<=nq(f))){showMsg('bad','Entrada desconeguda',f[1],`RAMB-${String(n).padStart(3,'0')}-${k}`);return}
+  const det=`Entrada ${k}/${nq(f)}`;
   if(!f[2].includes(concert)){showMsg('bad','No és d’aquest concert',f[1],`${det} · és per al Concert ${f[2].join(' i ')} (${f[2].map(c=>HORA[c]).join(' i ')})`);return}
   const id=key(n,k,concert),e=entries.get(id),c=concert;
   if(e){showMsg('bad','Ja s’ha fet servir',f[1],`${det} · validada a les ${fmtT(e.at)}${e.by?' ('+e.by+')':''}`);return}
@@ -147,8 +149,8 @@ async function check(n,k,manual){
   const by=$('who').value.trim().slice(0,40);
   // resposta immediata; el full ho confirma en 1-3 segons
   entries.set(id,{id,n,k,concert:c,fam:f[1],at:Date.now(),by});pending.add(id);writes++;inflight++;render();
-  const mate=entries.has(key(n,k===1?2:1,c));
-  const okDet=`${det} · Concert ${c}${mate?' · ja han entrat les dues':''}${f[2].length>1?' · també ve a un altre concert':''}`;
+  const mate=ks(f).every(x=>x===k||entries.has(key(n,x,c)));
+  const okDet=`${det} · Concert ${c}${mate?(nq(f)===2?' · ja han entrat les dues':' · ja han entrat totes'):''}${f[2].length>1?' · també ve a un altre concert':''}`;
   showMsg('ok',manual?'Marcada a mà ✓':'Entrada vàlida ✓',f[1],okDet,id);
   setSync('Desant…');
   const t=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -185,8 +187,8 @@ $('cam').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
   try{const t=await decode(f);if(t)handle(t);else showMsg('bad','No s’ha pogut llegir el QR','','Torna-ho a provar més a prop, amb llum i el QR centrat.')}catch(err){showMsg('bad','No s’ha pogut llegir la foto','','Torna-ho a provar.')}};
 $('camBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('cam').click()}};
 
-$('copy').onclick=async()=>{const fs=famsHere();const lines=fs.map(f=>{const a=entries.get(key(f[0],1,concert)),b=entries.get(key(f[0],2,concert));return [f[1],a?fmtT(a.at):'',b?fmtT(b.at):''].join('\t')});
-  try{await navigator.clipboard.writeText(`Família\tEntrada 1\tEntrada 2\n`+lines.join('\n'));$('copied').textContent='Copiat. Enganxa-ho en un full de càlcul.'}catch(e){$('copied').textContent='No s’ha pogut copiar.'}};
+$('copy').onclick=async()=>{const fs=famsHere();const lines=fs.map(f=>{return [f[1],...ks(f).map(k=>{const e=entries.get(key(f[0],k,concert));return e?fmtT(e.at):''})].join('\t')});
+  try{await navigator.clipboard.writeText(`Família\t${Array.from({length:Math.max(2,...fs.map(nq))},(_,i)=>'Entrada '+(i+1)).join('\t')}\n`+lines.join('\n'));$('copied').textContent='Copiat. Enganxa-ho en un full de càlcul.'}catch(e){$('copied').textContent='No s’ha pogut copiar.'}};
 
 let rArm=null;
 $('reset').onclick=async()=>{const b=$('reset');
