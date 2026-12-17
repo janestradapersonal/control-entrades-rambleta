@@ -117,10 +117,17 @@ async function scanFrame(){
   if(!live.on||scanning)return;const v=$('video');if(v.readyState<2||!v.videoWidth)return;
   if(Date.now()<live.busyUntil)return;scanning=true;
   try{let txt=null;
-    if(live.det){try{const r=await live.det.detect(v);if(r[0])txt=r[0].rawValue}catch(e){live.det=null}}
-    if(txt==null&&window.jsQR){const sc=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));const w=Math.round(v.videoWidth*sc),h=Math.round(v.videoHeight*sc);
-      const cv=live.cv||(live.cv=document.createElement('canvas'));cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,w,h);
-      const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r)txt=r.data}
+    // només llegim el que hi ha dins del requadre: retallem aquella zona de la imatge de la càmera
+    const vr=v.getBoundingClientRect(),ar=$('aim').getBoundingClientRect(),vw=v.videoWidth,vh=v.videoHeight;
+    const s=Math.max(vr.width/vw,vr.height/vh),ox=(vr.width-vw*s)/2,oy=(vr.height-vh*s)/2,bw=4;
+    let sx=(ar.left+bw-vr.left-ox)/s,sy=(ar.top+bw-vr.top-oy)/s,sw=(ar.width-2*bw)/s,sh=(ar.height-2*bw)/s;
+    sx=Math.max(0,sx);sy=Math.max(0,sy);sw=Math.min(vw-sx,sw);sh=Math.min(vh-sy,sh);
+    if(!(sw>20&&sh>20))return;
+    const sc=Math.min(1,640/Math.max(sw,sh)),w=Math.round(sw*sc),h=Math.round(sh*sc);
+    const cv=live.cv||(live.cv=document.createElement('canvas'));cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});
+    cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(v,sx,sy,sw,sh,0,0,w,h);
+    if(live.det){try{const r=await live.det.detect(cv);if(r[0])txt=r[0].rawValue}catch(e){live.det=null}}
+    if(txt==null&&window.jsQR){const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r)txt=r.data}
     if(txt){const now=Date.now();
       // la mateixa entrada davant la càmera: no la tornem a comptar fins que passin 4 s
       if(txt===live.last&&now-live.lastAt<4000){live.lastAt=now}
